@@ -16,18 +16,16 @@ export default async function GalleriesPage() {
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {galleries.map((gallery) => (
-          <div 
-            key={gallery.id} 
-            className="border border-gray-200 rounded-lg p-6 shadow-md hover:shadow-lg transition-shadow cursor-pointer bg-white"
-            onClick={() => {
-              // Redirect to the gallery page
-              window.location.href = `/gallery/${gallery.folder_name}`;
-            }}
+          // A link, not onClick: this is a server component and cannot pass event handlers.
+          <a
+            key={gallery.id}
+            href={`/gallery/${encodeURIComponent(gallery.folder_name)}`}
+            className="border border-gray-200 rounded-lg p-6 shadow-md hover:shadow-lg transition-shadow block bg-white text-gray-900"
           >
             <h2 className="text-xl font-semibold mb-2">{gallery.title}</h2>
             <p className="text-gray-600 mb-1">{gallery.event_date}</p>
             <p className="text-sm text-gray-500">ID: {gallery.folder_name}</p>
-          </div>
+          </a>
         ))}
       </div>
     </div>

@@ -97,7 +97,7 @@ export default function FileThumbnailGrid({ onSelectFile, selectedFile }: FileTh
                     // If image fails to load, show fallback icon
                     (e.target as HTMLImageElement).onerror = null;
                     (e.target as HTMLImageElement).style.display = 'none';
-                    const parent = e.target.parentElement;
+                    const parent = e.currentTarget.parentElement;
                     if (parent) {
                       const fallbackIcon = document.createElement('div');
                       fallbackIcon.className = 'flex items-center justify-center h-full';

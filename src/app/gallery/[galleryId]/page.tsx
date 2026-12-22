@@ -4,22 +4,29 @@ import { getGalleryByFolderName, getPhotosByGallery, createClient } from '@/util
 
 import GalleryPageClient from './GalleryPageClient';
 import { Photo, Gallery } from '@/types/database';
+import { DEMO, demoGalleries } from '@/demo/data';
 
+// Next 16 passes params as a Promise.
 interface GalleryPageProps {
-  params: {
+  params: Promise<{
     galleryId: string;
-  };
+  }>;
 }
 
-export async function generateMetadata({ params }: { params: { galleryId: string } }): Promise<Metadata> {
+// Only the archived demo is statically exported; the live app rendered on demand.
+export async function generateStaticParams() {
+  return DEMO ? demoGalleries.map((g) => ({ galleryId: g.folder_name })) : [];
+}
+
+export async function generateMetadata({ params }: GalleryPageProps): Promise<Metadata> {
   try {
-    const galleryIdentifier = decodeURIComponent(params.galleryId);
+    const galleryIdentifier = decodeURIComponent((await params).galleryId);
     
     // Try to get gallery by folder name first (most common case)
     let gallery = await getGalleryByFolderName(galleryIdentifier);
     
     // If not found by folder name, try to get by ID
-    if (!gallery) {
+    if (!gallery && !DEMO) {
       const supabase = createClient();
       const { data, error } = await supabase
         .from('galleries')
@@ -73,14 +80,14 @@ export async function generateMetadata({ params }: { params: { galleryId: string
 }
 
 export default async function GalleryPage({ params }: GalleryPageProps) {
-  const galleryIdentifier = decodeURIComponent(params.galleryId);
+  const galleryIdentifier = decodeURIComponent((await params).galleryId);
   
   try {
     // Try to get gallery by folder name first (most common case)
     let gallery = await getGalleryByFolderName(galleryIdentifier);
     
     // If not found by folder name, try to get by ID
-    if (!gallery) {
+    if (!gallery && !DEMO) {
       const supabase = createClient();
       const { data, error } = await supabase
         .from('galleries')
