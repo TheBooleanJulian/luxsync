@@ -1,4 +1,5 @@
 import { createServerClient } from '@supabase/ssr'
+import { DEMO, demoGalleries, galleryByFolder, photosForGallery } from '@/demo/data'
 
 export const createClient = (useServiceRole: boolean = false) => {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -27,6 +28,7 @@ export const createClient = (useServiceRole: boolean = false) => {
 
 // Add database interaction functions
 export const getGalleries = async () => {
+  if (DEMO) return demoGalleries;
   const supabase = createClient();
   
   console.log('Attempting to fetch galleries from Supabase...');
@@ -74,6 +76,7 @@ export const getGalleries = async () => {
 };
 
 export const getPhotosByGallery = async (galleryId: string) => {
+  if (DEMO) return photosForGallery(galleryId);
   const supabase = createClient();
   
   const { data, error } = await supabase
@@ -91,6 +94,7 @@ export const getPhotosByGallery = async (galleryId: string) => {
 };
 
 export const getGalleryByFolderName = async (folderName: string) => {
+  if (DEMO) return galleryByFolder(folderName);
   const supabase = createClient();
   
   const { data, error } = await supabase

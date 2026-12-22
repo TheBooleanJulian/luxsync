@@ -1,409 +1,130 @@
-# LuxSync
+<div align="center">
 
-LuxSync is a secure photo gallery platform that seamlessly integrates Backblaze B2 storage with Supabase database management. It provides a password-protected admin panel for file management, automated metadata synchronization, and a user-friendly gallery interface.
+# LuxSync (v1)
 
-## Features
+**Client photo galleries on Backblaze B2 + Supabase, with PIN-protected galleries, per-client pages, favourites and an admin panel.**
 
-- Password-protected admin panel for file management
-- Secure file upload, move, rename, and delete operations
-- Customizable gallery titles (e.g., "Ruki shoots by xymiku" instead of "LuxSync Gallery")
-- Automated metadata extraction and database synchronization
-- Human-friendly file browsing interface
-- Gallery navigation system with clickable tabs
-- Comprehensive debugging and monitoring tools
-- Health and status dashboard with quick access to all pages
+![Next.js](https://img.shields.io/badge/-Next.js-000000?logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/-TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tailwind](https://img.shields.io/badge/-Tailwind-06B6D4?logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/-Supabase-3FCF8E?logo=supabase&logoColor=white)
 
-## Debugging Tools
+</div>
 
-LuxSync includes several debugging tools to help monitor and verify database writes:
+> **Archived (December 2026).** Superseded by [luxsync-v3](https://github.com/TheBooleanJulian/luxsync-v3)
+> ([luxsync-v3.thebooleanjulian.dev](https://luxsync-v3.thebooleanjulian.dev)). This repository is read-only, and the original
+> Supabase project and B2 bucket are gone.
+> **Demo:** [luxsync-v1.thebooleanjulian.dev](https://luxsync-v1.thebooleanjulian.dev). It is a static build of this app with
+> sample photos. The PIN for the protected gallery is `2468`, and `/admin` accepts any password.
 
-1. **Database Debug Page** (`/admin/db-debug`): View all data in the Supabase database including galleries, photos, and users
-2. **System Log Viewer** (`/admin/logs`): Monitor application logs and debug upload processes
-3. **Sync Verification Tool** (`/api/admin/sync-verify`): Analyze and synchronize data between B2 and Supabase
-4. **Status Dashboard** (`/status`): Health and status monitoring with quick access to all application pages
+---
 
-These tools help ensure that uploaded files are properly written to the Supabase database.
+## What it does
 
-## Supabase Setup and Configuration
+A photographer uploads shoots to a B2 bucket in `[YYYY-MM-DD] [Project Title]/[client handle]/` folders. LuxSync syncs that
+structure into Supabase (galleries, photos, users) and serves:
 
-To properly connect your LuxSync application to Supabase:
+- **Gallery pages** (`/gallery/<folder>`): masonry grid, full-screen viewer, single-photo and whole-gallery ZIP download,
+  optional 4-digit PIN.
+- **Client pages** (`/<handle>`): every photo tagged to one client, grouped by gallery.
+- **Favourites**: clients heart photos and copy the filenames to send back for editing (stored in `localStorage`).
+- **Admin panel** (`/admin`, password): upload, move, rename and delete files in B2; edit gallery titles; re-sync metadata;
+  debug and log views.
+- Open Graph metadata per gallery for link previews.
 
-1. **Environment Variables**:
-   - `NEXT_PUBLIC_SUPABASE_URL`: Your Supabase project URL (e.g., `https://xxxxxx.supabase.co`)
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Your Supabase anonymous key (for client-side reads)
-   - `SUPABASE_SERVICE_ROLE_KEY`: Your Supabase service role key (for server-side write operations)
+## Screenshots
 
-2. **Key Usage**:
-   - Anonymous key: Used for client-side read operations and server-side read operations
-   - Service role key: Used for server-side write operations (inserts, updates, deletes)
+| Galleries | Gallery |
+|---|---|
+| ![Gallery list](docs/screenshots/01-galleries.png) | ![Gallery grid](docs/screenshots/02-gallery.png) |
+| **Photo viewer** | **PIN-protected gallery** |
+| ![Photo modal](docs/screenshots/03-photo-modal.png) | ![PIN gate](docs/screenshots/04-pin-gate.png) |
+| **Client page** | **Admin: file browser** |
+| ![Client page](docs/screenshots/05-user-page.png) | ![Admin dashboard](docs/screenshots/06-admin.png) |
 
-3. **Permissions**:
-   - The service role key bypasses Row Level Security (RLS) and has full database access
-   - This is required for server-side operations like uploading files and writing metadata
+## Tech stack
 
-2. **Database Tables** (automatically created by migrations):
-   - `users`: id, handle, display_name, instagram, created_at
-   - `galleries`: id, title, event_date, folder_name, cover_image_url, access_pin, created_at
-   - `photos`: id, gallery_id, user_tag_id, b2_file_key, public_url, optimized_url, width, height, created_at
+| Layer | Choice |
+|---|---|
+| App | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 |
+| UI | react-responsive-masonry, framer-motion, JSZip |
+| Data | Supabase (PostgreSQL): `users`, `galleries`, `photos` |
+| Storage | Backblaze B2 via the S3 API (`@aws-sdk/client-s3`) |
+| Hosting (while live) | Vercel (`luxsync.vercel.app`) |
 
-3. **Connection Method**:
-   - The application uses the official Supabase JavaScript client
-   - No need for direct PostgreSQL connections in your application code
-   - The Supabase client handles authentication and security automatically
+## Run it
 
-## How to Get Your Supabase Credentials
+Demo mode, with no credentials:
 
-To find your Supabase credentials:
-
-1. Go to your [Supabase Dashboard](https://supabase.com/dashboard/projects)
-2. Select your project
-3. Navigate to **Project Settings** > **API**
-4. Copy the following values:
-   - **Project URL** → Use as `NEXT_PUBLIC_SUPABASE_URL`
-   - **Anonymous Key** → Use as `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - **Service Role Key** → Use as `SUPABASE_SERVICE_ROLE_KEY`
-
-⚠️ **Important Security Note**: The Service Role Key bypasses Row Level Security (RLS) and should only be used on the server-side in your application.
-
-## How to Configure Backblaze B2
-
-To configure your Backblaze B2 bucket:
-
-1. Create a B2 bucket in your [Backblaze account](https://secure.backblaze.com/b2_buckets.htm)
-2. Create an application key with read/write permissions for your bucket
-3. Set the following environment variables:
-   - `B2_BUCKET_NAME`: Your B2 bucket name
-   - `B2_APPLICATION_KEY_ID`: Your B2 application key ID
-   - `B2_APPLICATION_KEY`: Your B2 application key
-   - `B2_ACCOUNT_ID`: Your B2 account ID
-   - `B2_PUBLIC_URL`: Your B2 download URL (e.g., `https://f003.backblazeb2.com`)
-   - `B2_BASE_PATH`: Subfolder in your bucket (default: `B2 LuxSync`)
-
-The application expects files to be organized in the format: `B2_BASE_PATH/gallery-name/username/filename.jpg`
-
-## Environment Variables
-
-Create a `.env.local` file in your project root with the following variables:
-
-```env
-# Supabase Configuration
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-
-# Backblaze B2 Configuration
-B2_BUCKET_NAME=your_b2_bucket_name
-B2_APPLICATION_KEY_ID=your_b2_application_key_id
-B2_APPLICATION_KEY=your_b2_application_key
-B2_ACCOUNT_ID=your_b2_account_id
-B2_PUBLIC_URL=https://f003.backblazeb2.com
-B2_BASE_PATH=B2 LuxSync
-
-# Admin Password
-ADMIN_PASSWORD=your_secure_admin_password
-```
-
-## Setting Up the Admin Password
-
-To protect your admin panel:
-
-1. Set the `ADMIN_PASSWORD` environment variable to a secure password
-2. Access the admin panel at `/admin` and use this password to log in
-3. The admin panel allows you to:
-   - Upload files to B2 storage
-   - Move, rename, and delete files
-   - Manage galleries and users
-   - View database contents and logs
-   - Perform sync operations
-
-## Troubleshooting Database Issues
-
-If you notice that the database remains empty after uploading files to B2:
-
-1. **Verify Environment Variables**:
-   - Ensure all required Supabase environment variables are set correctly
-   - Check that your service role key has proper permissions
-   - Verify your Supabase project URL is correct
-
-2. **Check Database Write Permissions**:
-   - Ensure `SUPABASE_SERVICE_ROLE_KEY` is properly configured
-   - The service role key is required for write operations (uploads, inserts)
-   - The anonymous key is used for read-only operations
-   - If database remains empty after uploads, verify the service role key has write permissions
-
-2. **Check the Database Debug Page** (`/admin/db-debug`):
-   - Navigate to the admin panel
-   - Click on the "Debug" tab
-   - Click "Open Database Debug Page"
-   - Verify if galleries, photos, and users tables are populated
-
-3. **Analyze the Sync Status**:
-   - Go to the admin panel
-   - Click on the "Sync" tab
-   - Click "Analyze Sync Status (GET)" to see the comparison between B2 and database
-   - Review any discrepancies reported
-
-4. **Force Sync if Needed**:
-   - If the database is empty despite files in B2
-   - Click "Force Sync All Files (POST)" in the Sync tab
-   - This will scan all B2 files and create corresponding database entries
-
-5. **Monitor Upload Logs**:
-   - Use the "Logs" tab in admin panel
-   - Check for successful photo insertions in the logs
-   - Look for messages like "Successfully inserted photo record" - Client Photo Gallery Platform
-
-A Next.js-based photo gallery platform that integrates with Supabase for database management and Backblaze B2 for image storage.
-
-## Tech Stack
-
-- **Frontend**: Next.js 14 (App Router), TypeScript, Tailwind CSS
-- **Animations**: Framer Motion
-- **Layout**: react-responsive-masonry
-- **Backend/DB**: Supabase (PostgreSQL), Supabase Auth
-- **Storage**: Backblaze B2 (S3-compatible)
-- **Infrastructure**: Vercel (Frontend Hosting)
-
-## Core Features
-
-LuxSync provides a comprehensive solution for photographers to share galleries with clients:
-
-- **Masonry Grid Layout**: Responsive photo galleries with proper aspect ratio preservation
-- **Folder Structure Parsing**: Automatically parses [YYYY-MM-DD] [Project Title] and [User Handle] folder structures
-- **Supabase Integration**: User and gallery management with PostgreSQL database
-- **Backblaze B2 Storage**: High-performance image storage with S3-compatible API
-- **Full-Screen Photo Viewer**: With zoom, navigation, and download capabilities
-- **Gallery Download**: ZIP archive downloads of entire galleries
-- **PIN Protection**: 4-digit PIN access control for private galleries
-- **Client Favorites**: Heart button functionality with filename copying for selection
-- **Dynamic Metadata**: Open Graph tags for rich social media previews
-- **Image Optimization**: Optimized thumbnails for grid display with full-resolution for modal viewing
-
-## Features
-
-- Responsive masonry grid layout for photo galleries
-- Automatic parsing of folder structures ([YYYY-MM-DD] [Project Title] and [User Handle] subfolders)
-- Supabase integration for user and gallery management
-- Backblaze B2 integration for image storage
-- Full-screen photo viewer with zoom and navigation
-- Single-button download functionality for individual photos
-- Gallery download as ZIP archive
-- Gallery headers with date and title extraction
-- Photo dimensions fetched from B2 metadata
-- Portrait orientation (3:2 aspect ratio) by default
-- Responsive design with multiple column layout based on screen size
-- Error handling and loading states
-- Keyboard navigation support (Escape key to close modal)
-- PIN-protected galleries for privacy (4-digit PIN access control)
-- Client favorites with heart button and filename copying functionality
-- Fixed masonry layout rendering with proper breakpoints for responsive columns
-- Dynamic Open Graph metadata for social sharing with proper image previews
-- Image optimization with Next.js Image component for bandwidth saving
-- Responsive breakpoints: 1 column (≤350px), 2 columns (≤750px), 3 columns (≤900px), 4 columns (>1200px)
-- Local storage for client preferences and favorites
-- Social media integration with rich previews for Telegram, Discord, and other platforms
-
-## Database Schema
-
-### users
-- id (string)
-- handle (string)
-- display_name (string)
-- instagram (string, optional)
-
-### galleries
-- id (string)
-- title (string)
-- event_date (string)
-- folder_name (string)
-- cover_image_url (string)
-- access_pin (string, optional)
-- created_at (timestamp with time zone)
-
-### photos
-- id (string)
-- gallery_id (string)
-- user_tag_id (string, nullable)
-- b2_file_key (string)
-- public_url (string)
-- optimized_url (string, optional)
-- width (number)
-- height (number)
-
-## Setup
-
-1. Install dependencies:
 ```bash
 npm install
+npm run build:demo     # static export with sample data -> out/
+npx serve out          # or any static file server
 ```
 
-2. Create a `.env.local` file with your Supabase and Backblaze B2 credentials:
-```env
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+`npm run build:demo` sets `NEXT_PUBLIC_DEMO_MODE=1`. In that mode:
 
-# Backblaze B2 Configuration
-B2_APPLICATION_KEY_ID=your_b2_application_key_id
-B2_APPLICATION_KEY=your_b2_application_key
-B2_BUCKET_NAME=hatsune-b2  # Your bucket name
-B2_BASE_PATH=B2 LuxSync  # Subfolder path in your bucket (optional, defaults to 'B2 LuxSync')
-B2_ENDPOINT=https://s3.us-west-004.backblazeb2.com  # Update with your B2 endpoint
-B2_REGION=us-west-004  # Update with your B2 region
-B2_PUBLIC_URL=https://fXXXXX.backblazeb2.com  # Your B2 public URL
+- `next.config.ts` switches to `output: 'export'`.
+- Only `.tsx` files count as routes, so the API handlers and middleware are left out.
+- The Supabase helpers return the records in [`src/demo/data.ts`](src/demo/data.ts).
+- [`src/demo/DemoFetchShim.tsx`](src/demo/DemoFetchShim.tsx) answers the browser's `/api/*` calls. Writes are refused.
 
-# Image Optimization (Optional)
-# NEXT_PUBLIC_BASE_URL=your_domain_url  # For image optimization
-```
+Full app (needs a Supabase project and a B2 bucket):
 
-3. Run the development server:
 ```bash
-npm run dev
+cp .env.example .env.local   # fill in the values below
+npm run dev                  # http://localhost:3000
 ```
 
-The application will be available at http://localhost:3000
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase project (reads) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-side writes during sync and admin actions |
+| `B2_APPLICATION_KEY_ID`, `B2_APPLICATION_KEY`, `B2_BUCKET_NAME`, `B2_ENDPOINT` | B2 S3 credentials |
+| `B2_BASE_PATH`, `B2_PUBLIC_URL` | Root folder in the bucket and its public URL prefix |
+| `ADMIN_PASSWORD` | Password for `/admin` |
 
-## Project Structure
+## Database schema
+
+| Table | Columns |
+|---|---|
+| `users` | `id`, `handle`, `display_name`, `instagram?` |
+| `galleries` | `id`, `title`, `event_date`, `folder_name`, `cover_image_url`, `access_pin?`, `created_at` |
+| `photos` | `id`, `gallery_id`, `user_tag_id?`, `b2_file_key`, `public_url`, `optimized_url?`, `width`, `height` |
+
+## Project structure
 
 ```
 src/
-├── app/                    # Next.js app router pages
-│   ├── api/                # API routes
-│   │   ├── galleries/      # Gallery-related API endpoints
-│   │   │   └── download/[galleryId]/route.ts  # Gallery ZIP download
-│   │   └── photos/         # Photo-related API endpoints
-│   │       └── gallery/[galleryId]/route.ts   # Fetch photos by gallery
-├── components/             # Reusable React components
-│   ├── MasonryGallery.tsx  # Responsive masonry grid component
-│   └── modal/              # Modal components
-│       └── PhotoModal.tsx  # Full-screen photo viewer
-├── types/                  # TypeScript type definitions
-│   └── database.ts         # Database schema type definitions
-└── utils/                  # Utility functions
-    ├── b2/                 # Backblaze B2 utilities
-    │   ├── client.ts       # B2 client configuration
-    │   ├── gallery-parser.ts  # Parse gallery structure from B2
-    │   └── service.ts      # B2 service with upload/download operations
-    └── supabase/           # Supabase utilities
-        └── server.ts       # Supabase server-side client
+|-- app/
+|   |-- page.tsx, galleries/          # gallery listings
+|   |-- gallery/[galleryId]/          # gallery page + PIN gate
+|   |-- [userId]/                     # client page
+|   |-- admin/                        # admin panel, db-debug, logs
+|   |-- status/                       # health page
+|   `-- api/                          # route handlers (Supabase + B2)
+|-- components/                       # masonry grid, photo modal, favourites, admin widgets
+|-- demo/                             # sample data + fetch shim for the archived demo
+`-- utils/                            # supabase, b2, sync, image helpers
 ```
 
-## Usage
+## Repair notes (December 2026)
 
-### For Photographers
+- Next.js 16 passes route `params` as a Promise. The gallery and client pages read `params.galleryId` directly, which is
+  `undefined` on Next 16, so every gallery and client page failed. They now `await params`.
+- `/galleries` attached an `onClick` handler in a server component, which throws at render. It now uses a link.
+- Two type errors broke `next build`: a `Buffer` response body and an `EventTarget` without `parentElement`.
+- In dark mode the white gallery cards inherited light text, so their titles were invisible.
+- Added the demo build and the archive site.
 
-1. **Upload Photos**: Organize your photos in Backblaze B2 using the folder structure: `B2 LuxSync/[YYYY-MM-DD] [Project Title]/[User Handle]/[Photos]`
-2. **Create Galleries**: The system automatically creates galleries based on folder names
-3. **Set PINs**: Add 4-digit PINs to galleries for private content
-4. **Share Links**: Provide clients with gallery links for selection
+## Changelog
 
-### For Clients
+- **2026-12-22**: Fixed the Next 16 `params` handling, the server-component `onClick`, build type errors and dark-mode
+  contrast. Added the static demo, screenshots and the archive site. Archived.
+- **2026-01**: PIN-protected galleries, client pages, favourites, admin panel and metadata sync on B2 + Supabase.
 
-1. **Browse Galleries**: View photos in responsive masonry layout
-2. **Favorite Photos**: Click the heart button in photo modal to favorite photos
-3. **Copy Filenames**: Use the "Copy Filenames" button to get a list of selected photos
-4. **Download**: Download individual photos or entire galleries
-5. **Social Sharing**: Share gallery links with rich previews on social platforms
+---
 
-## Key Components
-
-- **MasonryGallery**: Responsive masonry grid component that displays photos with preserved aspect ratios
-- **PhotoModal**: Full-screen photo viewer with download, navigation, and favorite capabilities
-- **Supabase Client**: Server-side Supabase client for database operations
-- **Database Types**: TypeScript interfaces matching the Supabase schema
-- **B2 Storage Service**: Backblaze B2 integration for photo storage with S3-compatible API
-- **Gallery Parser**: Parses folder structure to extract gallery information and photo metadata
-- **Image Processing**: Utilities for extracting image dimensions from B2 metadata
-- **API Routes**: Server-side endpoints for fetching galleries and photos, and downloading galleries as ZIP archives
-- **PIN Protection**: 4-digit PIN access control for private galleries
-- **Favorites Panel**: Client favorites with heart button and filename copying functionality
-
-## PIN Protection
-
-LuxSync supports PIN-protected galleries for privacy. Gallery owners can set a 4-digit PIN for private galleries (such as boudoir or unreleased shoots). When a gallery has an access PIN set:
-
-1. Visitors must enter the correct 4-digit PIN to view the gallery
-2. The PIN is validated server-side for security
-3. Incorrect PINs show an error message
-4. The PIN input form is displayed before the gallery content
-5. PIN-protected galleries are still discoverable in lists but require authentication to view content
-
-## Client Favorites
-
-LuxSync includes a client favorites feature to help clients select specific photos for editing:
-
-1. Heart button in the photo modal to favorite/unfavorite photos
-2. Favorites are stored in browser's localStorage
-3. Favorites panel appears in the top-right corner when photos are favorited
-4. Copy Filenames button extracts filenames from favorited photos and copies them to clipboard
-5. Clients can paste the list directly into Telegram or other communication platforms
-6. Clear all button to reset favorites
-7. Favorites persist between sessions
-
-## Masonry Layout
-
-The masonry grid layout uses responsive breakpoints to optimize the viewing experience:
-
-- 1 column for screens up to 350px wide
-- 2 columns for screens between 351px and 750px wide
-- 3 columns for screens between 751px and 900px wide
-- 4 columns for screens 901px and wider
-
-This layout ensures optimal viewing experience across all device sizes.
-
-## Admin Panel
-
-LuxSync includes a password-protected admin panel for managing your galleries:
-
-- **URL**: `/admin`
-- **Features**: Upload, move, rename, and delete files/folders in B2 LuxSync
-- **Metadata Management**: Write important metadata to Supabase including filename, dimensions, and hash IDs
-- **Custom Gallery Titles**: Edit gallery titles that appear in the public interface (e.g., "Ruki shoots by xymiku" instead of "LuxSync Gallery")
-- **File Hashing**: Automatically hashes filenames when uploading to B2, which are then recorded in Supabase for secure file retrieval
-
-### Setup Admin Password
-
-Add the following to your `.env.local` file:
-
-```env
-ADMIN_PASSWORD=your_secure_admin_password
-```
-
-### Usage
-
-1. Navigate to `/admin` in your browser
-2. Enter the admin password when prompted
-3. Use the dashboard to manage your galleries:
-   - **Upload Tab**: Upload files to specific folder paths
-   - **Manage Tab**: Move, rename, or delete existing files/folders
-   - **Edit Titles Tab**: Customize gallery titles that appear in the public interface
-   - **Metadata Tab**: Sync all metadata from B2 to Supabase
-
-### Server Configuration for Large Files
-
-There are two types of file size limits to be aware of:
-
-#### Deployment Limits
-- Static file deployment: 100MB for Hobby accounts, 1GB for Pro accounts
-- These limits apply when deploying your application code, not when uploading photos through the admin panel
-
-#### Runtime Upload Limits
-- By default, serverless functions (like those on Vercel) have size limits that may restrict large file uploads (typically 4.5MB on Vercel's free tier)
-- These limits apply when using the admin panel to upload photos to B2 storage
-
-For larger runtime uploads:
-
-- **On Vercel**: Consider upgrading your plan or configuring larger function limits
-- **Alternative hosting**: Ensure your hosting provider supports larger request body sizes
-- **File size limits**: The admin panel allows up to 25MB per file with a 50MB total batch limit, but server configuration may impose additional restrictions
-- **Alternative approach**: For very large files, consider using the Backblaze B2 CLI tool or direct upload to B2 storage instead of using the admin panel
-
-## Open Graph Metadata
-
-LuxSync generates dynamic Open Graph metadata for rich social media previews:
-
-- Title: "[Gallery Title] | LuxSync"
-- Description: "Gallery from [Event Date]"
-- Image: Gallery cover image or first photo in the gallery
-- Twitter card: Summary large image format
-
-This enables rich previews when sharing gallery links on Telegram, Discord, Twitter, and other social platforms.
+<div align="center">
+<sub>Built by <a href="https://github.com/TheBooleanJulian">@TheBooleanJulian</a></sub>
+</div>

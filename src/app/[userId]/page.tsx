@@ -1,14 +1,21 @@
 import { Metadata } from 'next';
 import UserVanityClient from '../UserVanityClient';
+import { DEMO, demoUsers } from '@/demo/data';
 
+// Next 16 passes params as a Promise.
 interface UserVanityPageProps {
-  params: {
+  params: Promise<{
     userId: string;
-  };
+  }>;
 }
 
-export async function generateMetadata({ params }: { params: { userId: string } }): Promise<Metadata> {
-  const { userId } = params;
+// Only the archived demo is statically exported; the live app rendered on demand.
+export async function generateStaticParams() {
+  return DEMO ? demoUsers.map((userId) => ({ userId })) : [];
+}
+
+export async function generateMetadata({ params }: UserVanityPageProps): Promise<Metadata> {
+  const { userId } = await params;
   
   return {
     title: `Photos for ${userId} | LuxSync Gallery`,
@@ -29,7 +36,7 @@ export async function generateMetadata({ params }: { params: { userId: string } 
 }
 
 export default async function UserVanityPage({ params }: UserVanityPageProps) {
-  const { userId } = params;
+  const { userId } = await params;
   
   return <UserVanityClient userId={userId} />;
 }

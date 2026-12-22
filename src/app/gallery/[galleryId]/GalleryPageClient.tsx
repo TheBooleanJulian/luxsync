@@ -156,7 +156,7 @@ export default function GalleryPageClient({ photos, gallery }: GalleryPageClient
     <main className="container mx-auto px-4 py-8">
       <div className="text-center mb-8">
         <h1 className="text-3xl font-bold mb-2">LuxSync Gallery</h1>
-        <h2 className="text-2xl font-semibold text-gray-800">{gallery.title}</h2>
+        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-200">{gallery.title}</h2>
         <p className="text-gray-600">{gallery.event_date}</p>
         <p className="text-gray-500 text-sm mt-1">Gallery ID: {gallery.folder_name}</p>
         <div className="mt-4">

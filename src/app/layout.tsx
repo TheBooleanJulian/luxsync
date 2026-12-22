@@ -3,6 +3,8 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import FavoritesPanel from '@/components/FavoritesPanel';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import DemoBanner from '@/demo/DemoFetchShim';
+import { DEMO } from '@/demo/data';
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -19,9 +21,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
+        <DemoBanner />
         <FavoritesPanel />
         {children}
-        <SpeedInsights />
+        {!DEMO && <SpeedInsights />}
       </body>
     </html>
   );

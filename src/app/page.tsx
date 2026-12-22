@@ -34,7 +34,7 @@ export default async function Home() {
               <a 
                 key={gallery.id} 
                 href={`/gallery/${encodeURIComponent(gallery.folder_name)}`}
-                className="border border-gray-200 rounded-lg p-6 shadow-md hover:shadow-lg transition-shadow block bg-white"
+                className="border border-gray-200 rounded-lg p-6 shadow-md hover:shadow-lg transition-shadow block bg-white text-gray-900"
               >
                 <h2 className="text-xl font-semibold mb-2">{gallery.title}</h2>
                 <p className="text-gray-600 mb-1">{gallery.event_date}</p>
@@ -70,7 +70,7 @@ export default async function Home() {
               <a 
                 key={gallery.id} 
                 href={`/gallery/${encodeURIComponent(gallery.folder_name)}`}
-                className="border border-gray-200 rounded-lg p-6 shadow-md hover:shadow-lg transition-shadow block bg-white"
+                className="border border-gray-200 rounded-lg p-6 shadow-md hover:shadow-lg transition-shadow block bg-white text-gray-900"
               >
                 <h2 className="text-xl font-semibold mb-2">{gallery.title}</h2>
                 <p className="text-gray-600 mb-1">{gallery.event_date}</p>
@@ -103,7 +103,7 @@ export default async function Home() {
               <a 
                 key={gallery.id || gallery.folder_name} 
                 href={`/gallery/${encodeURIComponent(gallery.folder_name)}`}
-                className="border border-gray-200 rounded-lg p-6 shadow-md hover:shadow-lg transition-shadow block bg-white"
+                className="border border-gray-200 rounded-lg p-6 shadow-md hover:shadow-lg transition-shadow block bg-white text-gray-900"
               >
                 <h2 className="text-xl font-semibold mb-2">{gallery.title}</h2>
                 <p className="text-gray-600 mb-1">{gallery.event_date}</p>
