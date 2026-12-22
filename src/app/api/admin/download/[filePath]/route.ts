@@ -26,7 +26,7 @@ export async function GET(
       const fileBuffer = await b2Service.downloadFile(decodedFilePath);
       
       // Create response with file content
-      return new Response(fileBuffer, {
+      return new Response(new Uint8Array(fileBuffer), {
         status: 200,
         headers: {
           'Content-Type': fileInfo.contentType,
